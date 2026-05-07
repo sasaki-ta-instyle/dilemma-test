@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ジレンマ30 — INSTYLE GROUP 採用テスト</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gen-interface-jp@0.1.2/all.css">
+<style>
+:root {
+  /* Flat DS tokens */
+  --color-bg:          #FFFFFF;
+  --color-surface:     #F3F1EE;
+  --color-surface-2:   #E6E2D7;
+  --color-surface-3:   #E1DCD0;
+  --color-border:      #C4C1B0;
+  --color-border-dark: #82837A;
+  --color-text:         #35362D;
+  --color-text-muted:   #82837A;
+  --color-text-light:   #C4C1B0;
+  --color-text-inverse: #F3F1EE;
+  --color-info:        #38537B;
+  --color-warning:     #D4772C;
+  --color-highlight:   #E2DD2A;
+
+  --r-sm:   8px;
+  --r:      12px;
+  --r-lg:   20px;
+  --r-xl:   28px;
+  --r-pill: 999px;
+
+  --corner-shape: superellipse(2.5);
+
+  --font-sans:    'Gen Interface JP', sans-serif;
+  --font-display: 'Gen Interface JP Display', 'Gen Interface JP', sans-serif;
+
+  --t-fast:   150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --t-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* A/B mapping */
+  --c-a:      var(--color-info);
+  --c-a-bg:   rgba(56, 83, 123, 0.08);
+  --c-a-soft: rgba(56, 83, 123, 0.18);
+  --c-b:      var(--color-warning);
+  --c-b-bg:   rgba(212, 119, 44, 0.10);
+  --c-b-soft: rgba(212, 119, 44, 0.22);
+}
+
+* { corner-shape: var(--corner-shape); box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 { font-family: var(--font-display); }
+
+mark, .mark {
+  background: linear-gradient(180deg, transparent 60%, var(--color-highlight) 60%);
+  padding: 0 2px;
+  color: inherit;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--color-info); outline-offset: 2px; }
+
+#app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+}
+
+/* ── 共通: tracked sans（旧mono置換） ── */
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.625rem;        /* 10px */
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* ── 開始画面 ── */
+#start-screen {
+  text-align: center;
+  padding: 48px 16px;
+  background: var(--color-surface);
+  border-radius: var(--r-xl);
+}
+.start-eyebrow { display: block; margin-bottom: 16px; }
+.start-title {
+  font-family: var(--font-display);
+  font-size: 1.9375rem;       /* ~31px (H1 寄り) */
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  margin-bottom: 12px;
+  color: var(--color-text);
+}
+.start-sub {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  line-height: 1.8;
+  max-width: 420px;
+  margin: 0 auto 32px;
+}
+
+/* ── プライマリボタン（DS規定） ── */
+.btn-primary {
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+  border: none;
+  border-radius: var(--r-sm);
+  padding: 14px 32px;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: opacity var(--t-fast), transform var(--t-fast);
+}
+.btn-primary:hover { opacity: 0.88; }
+.btn-primary:active { transform: scale(0.99); }
+
+.btn-ghost {
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  border: none;
+  border-radius: var(--r-sm);
+  padding: 12px 20px;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.btn-ghost:hover { background: var(--color-surface-2); color: var(--color-text); }
+
+/* ── ヘッダー & プログレス ── */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.q-counter {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+.q-counter strong { color: var(--color-text); font-weight: 700; }
+
+.progress-track {
+  height: 4px;
+  background: var(--color-surface-2);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--color-info);
+  border-radius: var(--r-pill);
+  transition: width 500ms cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ── テーマバッジ ── */
+.theme-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 6px 14px;
+  background: var(--color-surface-2);
+  border-radius: var(--r-pill);
+  color: var(--color-text);
+  margin-bottom: 16px;
+}
+.theme-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-text);
+}
+
+/* ── 質問カード ── */
+.q-card {
+  background: var(--color-surface);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+/* ── レールシーン ── */
+.rail-scene {
+  position: relative;
+  height: 120px;
+  background: var(--color-surface-2);
+  overflow: hidden;
+}
+.ground {
+  position: absolute;
+  bottom: 22px;
+  left: 0; right: 0;
+  height: 1px;
+  background: var(--color-text-light);
+}
+.rail-straight {
+  position: absolute;
+  bottom: 18px;
+  left: 0;
+  width: 55%;
+  height: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.rail-bar { height: 2px; background: var(--color-text); border-radius: 1px; }
+
+#sleepers { position: absolute; inset: 0; }
+.sleeper {
+  position: absolute;
+  bottom: 14px;
+  width: 4px;
+  height: 14px;
+  background: var(--color-text-muted);
+  border-radius: 1px;
+}
+
+.rail-fork-a, .rail-fork-b {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  width: 50%;
+  height: 6px;
+}
+.rail-fork-a { transform-origin: left center; transform: rotate(-8deg); }
+.fork-rail-bar { height: 2px; background: var(--color-text); margin-bottom: 2px; border-radius: 1px; transition: background var(--t-normal), opacity var(--t-normal); }
+.rail-fork-a.active .fork-rail-bar { background: var(--c-a); }
+.rail-fork-b.active .fork-rail-bar { background: var(--c-b); }
+.rail-fork-a.inactive .fork-rail-bar { opacity: 0.3; }
+.rail-fork-b.inactive .fork-rail-bar { opacity: 0.3; }
+
+.rail-label {
+  position: absolute;
+  right: 12px;
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  transition: opacity var(--t-normal);
+}
+.rail-label.show { opacity: 1; }
+.rail-label-a { bottom: 26px; color: var(--c-a); }
+.rail-label-b { bottom: -2px; color: var(--c-b); }
+
+.switch-marker {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  width: 10px;
+  height: 28px;
+  border-left: 1px dashed var(--color-text-light);
+  transform: translateX(-50%);
+}
+
+/* ── トロッコ ── */
+.trolley {
+  position: absolute;
+  bottom: 22px;
+  left: -64px;
+  width: 56px;
+  height: 36px;
+  transition: transform 60ms linear;
+}
+.trolley-body {
+  position: absolute;
+  bottom: 0;
+  left: 4px;
+  right: 4px;
+  height: 26px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-text);
+  border-radius: 4px 4px 1px 1px;
+}
+.trolley-stripe {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 6px;
+  background: var(--c-a);
+  border-radius: 3px 3px 0 0;
+  transition: background var(--t-normal);
+}
+.trolley-stripe.b { background: var(--c-b); }
+.trolley-window {
+  position: absolute;
+  top: 9px; left: 7px;
+  width: 14px; height: 8px;
+  background: var(--c-a-bg);
+  border: 1px solid var(--c-a);
+  border-radius: 1px;
+  transition: border-color var(--t-normal), background var(--t-normal);
+}
+.trolley-window.b {
+  background: var(--c-b-bg);
+  border-color: var(--c-b);
+}
+.trolley-wheel {
+  position: absolute;
+  bottom: -6px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 2px solid var(--color-text);
+}
+.trolley-wheel.left { left: 7px; }
+.trolley-wheel.right { right: 7px; }
+
+/* ── 質問・選択肢 ── */
+.q-body { padding: 24px; }
+.q-text {
+  font-size: 1.125rem;          /* 18px */
+  font-weight: 500;
+  line-height: 1.7;
+  color: var(--color-text);
+  margin-bottom: 24px;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: var(--r);
+  background: var(--color-bg);
+  border: none;
+  text-align: left;
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--color-text);
+  transition: background var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
+  position: relative;
+}
+.choice:hover:not(:disabled) {
+  background: var(--color-surface-2);
+  transform: translateY(-1px);
+}
+.choice:disabled { cursor: default; transform: none !important; }
+
+.choice.sel-a {
+  background: var(--c-a-bg);
+  box-shadow: inset 0 0 0 2px var(--c-a);
+  animation: pulseA 320ms cubic-bezier(0.4,0,0.2,1);
+}
+.choice.sel-b {
+  background: var(--c-b-bg);
+  box-shadow: inset 0 0 0 2px var(--c-b);
+  animation: pulseB 320ms cubic-bezier(0.4,0,0.2,1);
+}
+.choice.dim { opacity: 0.45; }
+
+@keyframes pulseA {
+  0% { box-shadow: inset 0 0 0 2px var(--c-a), 0 0 0 0 rgba(56,83,123,0.4); }
+  100% { box-shadow: inset 0 0 0 2px var(--c-a), 0 0 0 10px rgba(56,83,123,0); }
+}
+@keyframes pulseB {
+  0% { box-shadow: inset 0 0 0 2px var(--c-b), 0 0 0 0 rgba(212,119,44,0.4); }
+  100% { box-shadow: inset 0 0 0 2px var(--c-b), 0 0 0 10px rgba(212,119,44,0); }
+}
+
+.choice-label {
+  min-width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  transition: background var(--t-normal), color var(--t-normal);
+}
+.sel-a .choice-label-a { background: var(--c-a); color: var(--color-text-inverse); }
+.sel-b .choice-label-b { background: var(--c-b); color: var(--color-text-inverse); }
+.choice-text { display: block; flex: 1; }
+
+/* ── フィードバック ── */
+.feedback {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: var(--r);
+  display: none;
+  animation: fadeSlide 360ms cubic-bezier(0.4,0,0.2,1);
+}
+.feedback.show { display: block; }
+.feedback-a { background: var(--c-a-bg); }
+.feedback-b { background: var(--c-b-bg); }
+.feedback-head {
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.feedback-a .feedback-head { color: var(--c-a); }
+.feedback-b .feedback-head { color: var(--c-b); }
+.feedback-text { font-size: 0.875rem; line-height: 1.75; color: var(--color-text); }
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── メモ欄 ── */
+.memo-wrap { margin-top: 16px; display: none; animation: fadeSlide 360ms cubic-bezier(0.4,0,0.2,1) 80ms both; }
+.memo-wrap.show { display: block; }
+.memo-label {
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: 6px;
+}
+.memo-wrap textarea {
+  width: 100%;
+  background: var(--color-bg);
+  border: none;
+  border-radius: var(--r);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  padding: 12px 14px;
+  resize: vertical;
+  min-height: 72px;
+  outline: none;
+  transition: background var(--t-fast);
+}
+.memo-wrap textarea:focus { background: var(--color-surface-2); }
+
+/* ── 次へ ── */
+.btn-next {
+  margin-top: 20px;
+  width: 100%;
+  display: none;
+  animation: fadeSlide 360ms cubic-bezier(0.4,0,0.2,1) 160ms both;
+}
+.btn-next.show { display: block; }
+
+/* ── 結果画面 ── */
+#result-screen { display: none; animation: fadeSlide 480ms cubic-bezier(0.4,0,0.2,1); }
+#result-screen.show { display: block; }
+
+.result-hero {
+  text-align: center;
+  padding: 40px 24px 28px;
+  background: var(--color-surface);
+  border-radius: var(--r-xl);
+  margin-bottom: 16px;
+}
+.result-eyebrow { display: block; margin-bottom: 16px; }
+.result-big {
+  font-family: var(--font-display);
+  font-size: 3rem;        /* 48px */
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+  line-height: 1;
+}
+.result-big .big-a { color: var(--c-a); }
+.result-big .big-b { color: var(--c-b); }
+.result-big .big-sep { color: var(--color-text-light); margin: 0 12px; font-weight: 400; }
+.result-desc {
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+  line-height: 1.75;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.result-section {
+  background: var(--color-surface);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.result-section-title { display: block; margin-bottom: 16px; }
+
+.theme-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.theme-row + .theme-row { border-top: 1px solid var(--color-surface-2); }
+.theme-name { font-size: 0.875rem; color: var(--color-text); flex: 1; line-height: 1.4; }
+.theme-bar-wrap {
+  width: 110px;
+  height: 6px;
+  background: var(--color-surface-2);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.theme-bar-fill {
+  height: 100%;
+  background: var(--c-a);
+  border-radius: var(--r-pill);
+  transition: width 600ms cubic-bezier(0.4,0,0.2,1);
+}
+.theme-votes {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  min-width: 64px;
+  text-align: right;
+}
+
+.result-cta-stack { display: flex; flex-direction: column; gap: 8px; }
+.result-cta-stack .btn-primary { width: 100%; padding: 14px; }
+.result-cta-stack .btn-ghost { width: 100%; padding: 12px; }
+
+/* ── 結果モーダル ── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(53, 54, 45, 0.45);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 200ms;
+  padding: 24px 16px;
+}
+.modal-backdrop.show { display: flex; }
+@media (min-width: 520px) {
+  .modal-backdrop { align-items: center; }
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal {
+  background: var(--color-bg);
+  border-radius: var(--r-xl);
+  width: 100%;
+  max-width: 560px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalIn 280ms cubic-bezier(0.4,0,0.2,1);
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.modal-head { padding: 20px 24px 12px; }
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 4px;
+}
+.modal-sub { font-size: 0.75rem; color: var(--color-text-muted); }
+
+.modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 24px;
+}
+.modal-pre {
+  background: var(--color-surface);
+  border-radius: var(--r);
+  padding: 16px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.75;
+  color: var(--color-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin-bottom: 16px;
+}
+
+.modal-actions {
+  padding: 16px 24px 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: var(--color-surface);
+}
+.modal-actions .btn-primary { width: 100%; padding: 12px; font-size: 0.875rem; }
+.modal-actions .btn-ghost { background: var(--color-bg); width: 100%; padding: 12px; font-size: 0.875rem; }
+.modal-actions .btn-close { grid-column: 1 / -1; }
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--color-text);
+  color: var(--color-text-inverse);
+  font-size: 0.8125rem;
+  padding: 10px 18px;
+  border-radius: var(--r-pill);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms, transform 200ms;
+  z-index: 200;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 480px) {
+  .start-title { font-size: 1.5rem; }
+  .result-big { font-size: 2.5rem; }
+  .q-text { font-size: 1rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 開始画面 -->
+  <section id="start-screen">
+    <span class="eyebrow start-eyebrow">INSTYLE GROUP / 採用テスト</span>
+    <h1 class="start-title">ジレンマ30問<br>あなたはどちらに進む？</h1>
+    <p class="start-sub">AかBか、2つの選択肢が現れます。<br>どちらも正解。でも、<mark>あなたの本音が出ます</mark>。<br>選んだ理由と実際のエピソードも書いてください。</p>
+    <button class="btn-primary" onclick="startGame()">ゲームを始める</button>
+  </section>
+
+  <!-- ゲーム画面 -->
+  <section id="game-screen" style="display:none">
+    <div class="top-bar">
+      <span class="eyebrow">INSTYLE / dilemma test</span>
+      <span class="q-counter"><strong id="q-num">1</strong> / 30</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div id="theme-badge-wrap"></div>
+    <div class="q-card">
+      <div class="rail-scene" id="rail-scene">
+        <div class="ground"></div>
+        <div class="rail-straight">
+          <div class="rail-bar"></div>
+          <div class="rail-bar"></div>
+        </div>
+        <div id="sleepers"></div>
+        <div class="rail-fork-a" id="rail-a">
+          <div class="fork-rail-bar"></div>
+          <div class="fork-rail-bar"></div>
+          <span class="rail-label rail-label-a" id="label-a">A</span>
+        </div>
+        <div class="rail-fork-b" id="rail-b">
+          <div class="fork-rail-bar"></div>
+          <div class="fork-rail-bar"></div>
+          <span class="rail-label rail-label-b" id="label-b">B</span>
+        </div>
+        <div class="switch-marker"></div>
+        <div class="trolley" id="trolley">
+          <div class="trolley-body">
+            <div class="trolley-stripe" id="t-stripe"></div>
+            <div class="trolley-window" id="t-window"></div>
+          </div>
+          <div class="trolley-wheel left" id="wheel-l"></div>
+          <div class="trolley-wheel right" id="wheel-r"></div>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="q-text" id="q-text"></div>
+        <div class="choices">
+          <button class="choice choice-a" id="btn-a" onclick="choose('a')">
+            <span class="choice-label choice-label-a">A</span>
+            <span class="choice-text" id="choice-a-text"></span>
+          </button>
+          <button class="choice choice-b" id="btn-b" onclick="choose('b')">
+            <span class="choice-label choice-label-b">B</span>
+            <span class="choice-text" id="choice-b-text"></span>
+          </button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <div class="memo-wrap" id="memo-wrap">
+          <div class="memo-label">Episode (optional)</div>
+          <textarea id="memo-input" placeholder="いつ・どこで・何が起きたか・自分はどう動いたか..."></textarea>
+        </div>
+        <button class="btn-primary btn-next" id="btn-next" onclick="nextQ()">次のジレンマへ →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 結果画面 -->
+  <section id="result-screen">
+    <div class="result-hero">
+      <span class="eyebrow result-eyebrow">Result</span>
+      <div class="result-big" id="result-big"></div>
+      <p class="result-desc" id="result-desc"></p>
+    </div>
+    <div class="result-section">
+      <span class="eyebrow result-section-title">Theme breakdown</span>
+      <div id="theme-breakdown"></div>
+    </div>
+    <div class="result-cta-stack">
+      <button class="btn-primary" onclick="openResultModal()">採点結果を表示</button>
+      <button class="btn-ghost" onclick="restartGame()">最初からやり直す</button>
+    </div>
+  </section>
+</div>
+
+<!-- 結果モーダル -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="closeResultModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title">採点結果</div>
+      <div class="modal-sub">下のテキストをコピー、または .txt ファイルとして保存できます。</div>
+    </div>
+    <div class="modal-body">
+      <pre class="modal-pre" id="modal-pre"></pre>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="copyResult()">クリップボードにコピー</button>
+      <button class="btn-ghost" onclick="downloadResult()">.txt でダウンロード</button>
+      <button class="btn-ghost btn-close" onclick="closeResultModal()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">コピーしました</div>
+
+<script>
+const QS = [
+  {theme:"自責・他責",q:"プロジェクトが失敗したとき、あなたはまず何を考えますか？",a:"自分の判断や行動で何か変えられることがなかったかを振り返る",b:"何が失敗の原因だったかを客観的に分析する。状況・環境・メンバー含めて整理する",fa:"まず自分を問う姿勢は、成長の入口です。自責思考が習慣化している人はここに向かいます。",fb:"客観分析力は大事です。ただし分析の中に「自分の行動への言及」があるかどうかがポイントです。"},
+  {theme:"自律・主体性",q:"仕事の指示が曖昧なとき、あなたはどうしますか？",a:"まず自分で解釈して動き、ズレがあれば後から修正する",b:"動く前に上司に確認して、認識を合わせてから動く",fa:"実験思考があり自律性が高いです。「動いてズレを発見し、修正した」経験があれば加点です。",fb:"丁寧で慎重な姿勢です。「確認してから」が自分の判断の回避になっていないかを問い直してみてください。"},
+  {theme:"チーム貢献",q:"自分の締め切りが明日です。困っているメンバーから助けを求められました。どうしますか？",a:"まず何分かかるか確認する。短時間で解決できそうなら助け、無理なら正直に伝える",b:"自分の締め切りを守ることを優先する。約束を守ることもチームへの貢献",fa:"状況判断力があり、自分の責任とチーム貢献の両立を考えられます。最も成熟した判断です。",fb:"自分の責任を果たすことへの意識は高いです。「締め切りを守る＝チームへの貢献」が自己正当化になっていないか確認してみてください。"},
+  {theme:"ビジビリティ",q:"仕事でミスをしました。まだ誰も気づいていません。どうしますか？",a:"すぐに上司に報告する。自分で解決できるかどうかに関わらず、まず共有する",b:"まず自分で解決を試みる。解決できれば報告しなくてもいい",fa:"ビジビリティが高く誠実さが行動に表れています。早期共有がチームへの最大の貢献です。",fb:"「解決できれば報告しない」という判断が常態化していないか確認してください。チームの信頼を損なうリスクがあります。"},
+  {theme:"素直さ・成長",q:"上司から「君のやり方は間違っている」と指摘されました。あなたはどう反応しますか？",a:"まずなぜそう言われたかを考える。納得できれば変える、できなければ理由を聞く",b:"指摘を素直に受け入れて、すぐに上司の言う通りに変える",fa:"自分で考えた上での素直さがあります。盲目的な服従ではなく、内省から来る変化が本当の成長です。",fb:"従順さはありますが「なぜ間違いなのか」を自分で考えないと、次の場面で同じ失敗をします。素直さとは考えた上で受け入れることです。"},
+  {theme:"自由と規律",q:"管理やルールが少ない自由な環境で働くとき、あなたはどう感じますか？",a:"自由だからこそ自分で基準を作る必要があると感じる。責任と自由はセット",b:"制約が少ない分、自分のやりたいことに集中できる。動きやすい環境だと感じる",fa:"自由と責任を一体として捉えています。管理ゼロの環境で最も機能する人材です。",fb:"自由を「制約がないこと」として捉えると、チームへの責任の意識が薄くなります。他者への影響を考えた行動ができているかがポイントです。"},
+  {theme:"率直さ",q:"会議で上司が間違った情報を発言しています。その場で指摘しますか？",a:"その場で「確認させてください」と伝え、正しい情報を共有する",b:"会議の後に個別に伝える。その場での指摘はTPO的に難しい",fa:"場の空気より事実を優先できます。言い方を工夫しながら率直に動ける姿勢はチームの成長を助けます。",fb:"タイミングを選ぶことは合理的です。ただし「後で」が「言えなかった」になるリスクがあります。実際に後で伝えた経験があるかどうかが重要です。"},
+  {theme:"仕事の意味",q:"今の仕事が「作業」になってきたと感じています。どうしますか？",a:"その仕事の中に意味を見つけ直す。どんな仕事にも意味はあると思っている",b:"意味を感じられない仕事から離れ、意味のある仕事を求めて動く",fa:"現状に意味を見出す力があります。どんな環境でも自分で意味を作れる人は強いです。",fb:"意味のある仕事を求める姿勢は評価できます。ただし「意味を見つける」のではなく「選ぶだけ」になっていないか確認してください。"},
+  {theme:"責任感",q:"気が乗らない仕事を引き受けました。どうやって取り組みますか？",a:"気持ちに関係なく、引き受けた以上はやりきる。それが責任だと思っている",b:"気持ちが乗るように工夫してから取り組む。モチベーションが上がれば質も上がる",fa:"責任感が強くモチベーション依存しません。モチベーション50でも責任感100で仕事ができる人です。",fb:"モチベーション管理の工夫はあります。ただし工夫できなかったとき手が止まるリスクがあります。"},
+  {theme:"多様性・一体感",q:"自分とまったく価値観が違うメンバーと一緒に仕事をしています。どうしますか？",a:"違いを理解した上で、互いの強みを活かして一体感を作ろうとする",b:"価値観が合わない人とは深く関わらず、仕事上の関係に留める",fa:"多様性を一体感に変える力があります。統一感ではなく一体感を作れる人材です。",fb:"自己保全の観点は理解できます。ただしチームの一体感を作る意識が弱くなりがちです。"},
+  {theme:"自責・他責",q:"同じミスを2回してしまいました。上司に報告するとき、何を一番伝えたいですか？",a:"なぜまたミスが起きたかの原因と、次回防ぐための具体的な対策",b:"申し訳ないという気持ちと、再発させないという意志",fa:"謝罪より行動変化を優先する問題解決志向です。誠実さも忘れないようにしてください。",fb:"誠実さは高いですが行動変化への設計が弱いです。感情の言葉より行動の話ができると信頼が上がります。"},
+  {theme:"自律・主体性",q:"誰にも頼まれていないが、改善できそうな仕事のやり方を見つけました。どうしますか？",a:"まず自分で試してみる。うまくいったら共有する",b:"上司や同僚に相談してから動く。勝手に変えると混乱するかもしれない",fa:"主体性と実験思考があります。動いて検証できる人材です。",fb:"協調性はあります。常に許可を待つ場合は自由な環境では動きが遅くなります。"},
+  {theme:"チーム貢献",q:"チームで誰もやりたがらない仕事が発生しました。どうしますか？",a:"誰かがやらなければならないなら引き受ける。得意不得意より必要かどうかが判断基準",b:"自分の得意分野で貢献した方がチームのためになる。得意なことに集中する",fa:"チームへの責任感が強く、フリーライダーとは真逆の人物です。",fb:"「得意なことへの集中」はもっともらしいですが、誰もやらない仕事の皺寄せへの無自覚がないか確認してください。"},
+  {theme:"ビジビリティ",q:"仕事の進捗が遅れそうです。締め切りまでまだ時間があります。どうしますか？",a:"今の時点で上司に共有する。解決策がなくても現状を伝える",b:"まず自分で挽回を試みる。今の段階で報告するのは早すぎる",fa:"早期ビジビリティを実践できます。悪い情報ほど早く共有することがチームへの貢献です。",fb:"「まだ時間がある」という判断が先送りのパターンになっていないか確認してください。"},
+  {theme:"素直さ・成長",q:"自分より経験の浅い後輩から、より良いやり方を提案されました。どうしますか？",a:"良い提案なら採用する。誰から来たかより、内容の良し悪しで判断する",b:"提案は聞くが、経験が浅い人の意見をそのまま採用するのは慎重になる",fa:"プライドより成果を優先できます。最良のアイデアがリーダーという考え方の体現です。",fb:"経験値を重視する姿勢は理解できますが、若手の良い意見を逃すリスクがあります。"},
+  {theme:"自由と規律",q:"チームで決めたルールに、あなたは納得していません。どうしますか？",a:"まずルールの意図を理解しようとする。そのうえで問題があれば変える提案をする",b:"納得できないルールは守らなくていい。自分の判断を優先する",fa:"ルールへの敬意と改善意欲の両方があります。「ルールを守るか、意図を理解して自ら変える」の体現です。",fb:"自律性は高いですが、「納得できなければ守らない」は自由ではなく無秩序です。"},
+  {theme:"率直さ",q:"チームメンバーの仕事に問題があることに気づきました。どうしますか？",a:"直接本人に伝える。言い方は工夫するが、気づいていながら黙っているのは嫌",b:"上司に伝えて、上司から注意してもらう。直接言って関係が壊れると困る",fa:"率直さと相手への敬意の両立を意識できます。本人に直接伝えることが信頼構築になります。",fb:"関係維持を優先しすぎています。問題が伝言ゲームで変質するリスクもあります。"},
+  {theme:"仕事の意味",q:"5年後のビジョンを聞かれました。どちらの答えに近いですか？",a:"具体的なビジョンがあり、そこに向けて今の仕事を選んでいる",b:"今の仕事をしっかりやることで、道が開けると思っている。先のことは今に集中してから",fa:"長期視点と現在の行動が接続されています。未来から逆算して動いている姿勢です。",fb:"目の前の仕事への献身はあります。ただし方向性なしの努力は成長を遅らせるリスクがあります。"},
+  {theme:"責任感",q:"締め切りに間に合わない可能性が出てきました。どうしますか？",a:"すぐに関係者に状況を共有し、対応策を一緒に考える",b:"できる限り自分で挽回する。間に合うかどうかは最後まで諦めない",fa:"ビジビリティと責任感の両立ができています。チームの意思決定を助けながら責任を果たそうとしています。",fb:"諦めない姿勢は評価できますが、一人で抱え込んで手遅れになるリスクがあります。"},
+  {theme:"多様性・一体感",q:"チームで意見が対立しています。あなたはどう動きますか？",a:"それぞれの意見の背景にある考え方を理解しようとする。まず聴く",b:"どちらが正しいかを考え、自分の意見を持って議論に参加する",fa:"傾聴力があり多様な意見を受け止められます。「聴くだけ」で意見を持たない場合は要確認です。",fb:"議論への積極性があり自分の意見を持って動けます。「自分の意見だけ通す」強引さになっていないかを確認してください。"},
+  {theme:"自責・他責",q:"自分が関与したプロジェクトが外部要因で失敗しました。チームへの説明として、どちらを優先しますか？",a:"外部要因の説明を丁寧に行い、チームが正確に状況を理解できるようにする",b:"外部要因があったとしても自分たちで防げた部分を先に話す",fa:"正確な状況共有を優先しています。自責の観点が薄い場合、他責の説明になりがちなので注意してください。",fb:"外部要因があっても自責で考える習慣があります。外部要因を無視しすぎないよう注意してください。"},
+  {theme:"自律・主体性",q:"長年のやり方に問題があると気づきました。変えるには相当な労力がかかります。どうしますか？",a:"問題だと思うなら動く。時間がかかっても変えるべきことは変える",b:"労力対効果を考えて、今は現状維持が合理的と判断することもある",fa:"変化への行動力と意志が強いです。「変えた経験」が実際にあるかどうかがポイントです。",fb:"合理的判断ができます。ただし「労力対効果」が変化回避の言い訳になっていないか確認してください。"},
+  {theme:"チーム貢献",q:"チームで成果を出しました。評価面談で、あなたはどう話しますか？",a:"チームとして何を達成したかを話す。自分の貢献はその文脈の中で伝える",b:"自分が具体的に何をしたかを明確に伝える。チームの成果の中での自分の役割を示す",fa:"チーム志向が強く自己アピールより成果にベクトルが向いています。自分の貢献を隠しすぎないよう注意してください。",fb:"自分の役割を明確にすることは大事です。ベクトルがチームに向いているかどうかがポイントです。"},
+  {theme:"ビジビリティ",q:"自分の仕事の成果がチームや上司に伝わっていないと感じます。どうしますか？",a:"伝わるように共有方法を工夫する。見せ方や伝え方を変える",b:"仕事の質を上げることに集中する。良い仕事をしていれば必ず伝わる",fa:"ビジビリティ意識が高く相手起点で情報を届けようとしています。アピール目的でないかを確認してください。",fb:"良い仕事への誠実さはあります。ただし伝えなければ存在しないのと同じです。共有することも仕事の一部です。"},
+  {theme:"素直さ・成長",q:"大きな失敗をしました。次にどちらを優先しますか？",a:"なぜ失敗したかを徹底的に分析し、再発防止策を作る",b:"気持ちを切り替えて次の仕事に向かう。過去より前を向くことが大事",fa:"失敗から学ぶ回路があります。「分析で止まる」のでなく行動変化まで続くかを確認してください。",fb:"切り替えが早く前向きです。同じ失敗を繰り返さないための学習もセットで持てると完璧です。"},
+  {theme:"自由と規律",q:"自分の行動が、結果的に他のメンバーの仕事を増やしてしまいました。どうしますか？",a:"気づいた時点で謝罪し、できる範囲でカバーする",b:"意図したわけではないので、特に何もしない。お互い様だと思う",fa:"他者への影響を自覚し誠実に行動できます。自由を正しく使える人材の証拠です。",fb:"「お互い様」を免罪符として使うパターンです。チームへの皺寄せへの感度を高めてください。"},
+  {theme:"率直さ",q:"チームの方針に強く反対しています。しかし多数決で決まりました。どうしますか？",a:"決まったことには従って行動する。ただし問題が起きたときのために意見は残しておく",b:"反対意見を持ち続けながらも行動する。完全に同意はできないが、チームの一員として動く",fa:"組織への服従と自分の意見の保持のバランスが取れています。",fb:"自分の意見を持ちながらチームに貢献できます。「完全同意でなくても動く」というプロフェッショナリズムです。"},
+  {theme:"仕事の意味",q:"「いい仕事をした」と感じるのはどんなときですか？",a:"自分の成長を感じ、誰かの役に立てたと思えたとき",b:"決めた目標を達成したとき。数字や成果で確認できたとき",fa:"成長と貢献を一体として感じる内発的動機があります。仕事と人生がつながっている状態です。",fb:"達成志向が強く数字で確認できることを重視します。チームへの貢献の視点も合わせ持っているかを確認してください。"},
+  {theme:"責任感",q:"一度引き受けた仕事が、途中で自分には無理だとわかりました。どうしますか？",a:"すぐに上司に状況を報告して、一緒に対処法を考える",b:"できる限り自分でやりきる。途中で手放すのは無責任だと思う",fa:"限界の自己認識とビジビリティが両立しています。「できません」と言えることも責任感の一部です。",fb:"完遂意志は強いですが、無理を続けることで品質・チームに問題が生じる可能性があります。"},
+  {theme:"多様性・一体感",q:"チームに「仕事はできるが、周囲と軋轢を起こしやすい」メンバーがいます。どう関わりますか？",a:"その人の良さを引き出しながら、チームとの橋渡しをしようとする",b:"仕事上の関係は保ちつつ、個人的に深く関わるのは避ける",fa:"多様性への包容力と橋渡し力があります。チームの一体感を作る意識が高いです。",fb:"自己保全を優先し難しい状況から離れようとする傾向があります。チームの一体感を作る意識を持つと良いです。"},
+];
+
+let cur = 0;
+let answers = [];
+let notes = [];
+let animId = null;
+let trolleyX = 0;
+let trolleySpeed = 0;
+let animating = false;
+
+function startGame() {
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+  loadQ();
+}
+
+function loadQ() {
+  const q = QS[cur];
+  document.getElementById('q-num').textContent = String(cur + 1);
+  document.getElementById('progress-fill').style.width = Math.round((cur / QS.length) * 100) + '%';
+
+  document.getElementById('theme-badge-wrap').innerHTML = `<div class="theme-badge">${escapeHTML(q.theme)}</div>`;
+
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('choice-a-text').textContent = q.a;
+  document.getElementById('choice-b-text').textContent = q.b;
+
+  const btnA = document.getElementById('btn-a');
+  const btnB = document.getElementById('btn-b');
+  btnA.className = 'choice choice-a';
+  btnB.className = 'choice choice-b';
+  btnA.disabled = false;
+  btnB.disabled = false;
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').innerHTML = '';
+  document.getElementById('memo-wrap').className = 'memo-wrap';
+  document.getElementById('memo-input').value = notes[cur] || '';
+
+  const btnNext = document.getElementById('btn-next');
+  btnNext.className = 'btn-primary btn-next';
+  btnNext.textContent = cur === QS.length - 1 ? '結果を見る' : '次のジレンマへ →';
+
+  document.getElementById('rail-a').className = 'rail-fork-a';
+  document.getElementById('rail-b').className = 'rail-fork-b';
+  document.getElementById('label-a').className = 'rail-label rail-label-a';
+  document.getElementById('label-b').className = 'rail-label rail-label-b';
+
+  document.getElementById('t-stripe').className = 'trolley-stripe';
+  document.getElementById('t-window').className = 'trolley-window';
+
+  resetTrolley();
+  buildSleepers();
+  runTrolley();
+}
+
+function escapeHTML(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function buildSleepers() {
+  const container = document.getElementById('sleepers');
+  const sceneWidth = document.getElementById('rail-scene').offsetWidth || 620;
+  const sleeperEnd = Math.max(280, sceneWidth * 0.55);
+  container.innerHTML = '';
+  for (let x = 30; x < sleeperEnd; x += 22) {
+    const s = document.createElement('div');
+    s.className = 'sleeper';
+    s.style.left = x + 'px';
+    container.appendChild(s);
+  }
+}
+
+function resetTrolley() {
+  trolleyX = -68;
+  trolleySpeed = 0;
+  const el = document.getElementById('trolley');
+  el.style.left = trolleyX + 'px';
+  el.style.top = '';
+  el.style.transform = '';
+}
+
+function runTrolley() {
+  if (animId) cancelAnimationFrame(animId);
+  trolleySpeed = 3.2;
+  animating = true;
+
+  const sceneWidth = document.getElementById('rail-scene').offsetWidth || 620;
+  const stopX = sceneWidth * 0.42;
+
+  const wL = document.getElementById('wheel-l');
+  const wR = document.getElementById('wheel-r');
+  let rot = 0;
+
+  function tick() {
+    if (!animating) return;
+    trolleyX += trolleySpeed;
+    rot += trolleySpeed * 4;
+
+    const el = document.getElementById('trolley');
+    el.style.left = trolleyX + 'px';
+    wL.style.transform = `rotate(${rot}deg)`;
+    wR.style.transform = `rotate(${rot}deg)`;
+
+    if (trolleyX >= stopX) {
+      trolleySpeed = 0;
+      animating = false;
+      document.getElementById('label-a').classList.add('show');
+      document.getElementById('label-b').classList.add('show');
+      return;
+    }
+    animId = requestAnimationFrame(tick);
+  }
+  animId = requestAnimationFrame(tick);
+}
+
+function choose(v) {
+  if (animating || answers[cur] !== undefined) return;
+  answers[cur] = v;
+
+  const btnA = document.getElementById('btn-a');
+  const btnB = document.getElementById('btn-b');
+  btnA.disabled = true;
+  btnB.disabled = true;
+  if (v === 'a') { btnA.classList.add('sel-a'); btnB.classList.add('dim'); }
+  else { btnB.classList.add('sel-b'); btnA.classList.add('dim'); }
+
+  const q = QS[cur];
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback ' + (v === 'a' ? 'feedback-a' : 'feedback-b') + ' show';
+  fb.innerHTML = `<div class="feedback-head">${v === 'a' ? 'A を選んだあなたへ' : 'B を選んだあなたへ'}</div><div class="feedback-text">${escapeHTML(v === 'a' ? q.fa : q.fb)}</div>`;
+
+  document.getElementById('memo-wrap').className = 'memo-wrap show';
+  document.getElementById('btn-next').className = 'btn-primary btn-next show';
+
+  animateTrolleyChoice(v);
+}
+
+function animateTrolleyChoice(v) {
+  if (animId) cancelAnimationFrame(animId);
+  animating = true;
+  trolleySpeed = 2.4;
+
+  const sceneWidth = document.getElementById('rail-scene').offsetWidth || 620;
+  const endX = sceneWidth + 80;
+
+  const rA = document.getElementById('rail-a');
+  const rB = document.getElementById('rail-b');
+  if (v === 'a') {
+    rA.className = 'rail-fork-a active';
+    rB.className = 'rail-fork-b inactive';
+  } else {
+    rA.className = 'rail-fork-a inactive';
+    rB.className = 'rail-fork-b active';
+  }
+
+  document.getElementById('t-stripe').className = 'trolley-stripe' + (v === 'b' ? ' b' : '');
+  document.getElementById('t-window').className = 'trolley-window' + (v === 'b' ? ' b' : '');
+
+  const forkX = sceneWidth * 0.47;
+  const wL = document.getElementById('wheel-l');
+  const wR = document.getElementById('wheel-r');
+  let rot = 0;
+  let tiltAngle = 0;
+
+  function tick() {
+    trolleyX += trolleySpeed;
+    rot += trolleySpeed * 4;
+    const el = document.getElementById('trolley');
+    el.style.left = trolleyX + 'px';
+    wL.style.transform = `rotate(${rot}deg)`;
+    wR.style.transform = `rotate(${rot}deg)`;
+
+    if (trolleyX > forkX && v === 'a') {
+      tiltAngle = Math.max(tiltAngle - 0.6, -8);
+      const dy = (trolleyX - forkX) * Math.tan(-tiltAngle * Math.PI / 180);
+      el.style.top = (-dy) + 'px';
+      el.style.transform = `rotate(${tiltAngle}deg)`;
+    }
+
+    if (trolleyX >= endX) {
+      animating = false;
+      return;
+    }
+    animId = requestAnimationFrame(tick);
+  }
+  animId = requestAnimationFrame(tick);
+}
+
+function nextQ() {
+  notes[cur] = document.getElementById('memo-input').value;
+  cur++;
+  if (cur >= QS.length) {
+    showResult();
+  } else {
+    loadQ();
+  }
+}
+
+function showResult() {
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('result-screen').className = 'show';
+
+  const cntA = answers.filter(a => a === 'a').length;
+  const cntB = answers.filter(a => a === 'b').length;
+
+  document.getElementById('result-big').innerHTML = `<span class="big-a">${cntA}A</span><span class="big-sep">/</span><span class="big-b">${cntB}B</span>`;
+
+  let desc = '';
+  if (cntA >= 22) desc = '行動先行・自責・チーム志向の傾向が強く出ています。自由な環境で自律的に機能するタイプです。';
+  else if (cntB >= 22) desc = '慎重・合理的判断・自己基準を大切にする傾向が強く出ています。丁寧で誠実なスタイルです。';
+  else desc = 'AとBのバランスが取れた判断傾向です。状況に応じて柔軟に動けるタイプです。';
+  document.getElementById('result-desc').textContent = desc;
+
+  const themeMap = {};
+  QS.forEach((q, i) => {
+    if (!themeMap[q.theme]) themeMap[q.theme] = { a: 0, b: 0, total: 0 };
+    themeMap[q.theme][answers[i]]++;
+    themeMap[q.theme].total++;
+  });
+
+  const bd = document.getElementById('theme-breakdown');
+  bd.innerHTML = Object.entries(themeMap).map(([th, cnt]) => `
+    <div class="theme-row">
+      <span class="theme-name">${escapeHTML(th)}</span>
+      <div class="theme-bar-wrap"><div class="theme-bar-fill" style="width:0%" data-target="${Math.round((cnt.a / cnt.total) * 100)}"></div></div>
+      <span class="theme-votes">A:${cnt.a} B:${cnt.b}</span>
+    </div>
+  `).join('');
+
+  setTimeout(() => {
+    bd.querySelectorAll('.theme-bar-fill').forEach(bar => {
+      bar.style.width = bar.getAttribute('data-target') + '%';
+    });
+  }, 80);
+}
+
+function buildResultText() {
+  const cntA = answers.filter(a => a === 'a').length;
+  const cntB = answers.filter(a => a === 'b').length;
+  const themeMap = {};
+  QS.forEach((q, i) => {
+    if (!themeMap[q.theme]) themeMap[q.theme] = { a: 0, b: 0 };
+    themeMap[q.theme][answers[i]]++;
+  });
+  const themeLines = Object.entries(themeMap).map(([th, cnt]) => `・${th}：A×${cnt.a} B×${cnt.b}`).join('\n');
+  const memoLines = notes.map((n, i) => n ? `Q${i + 1}(${QS[i].theme})：${n}` : '').filter(Boolean).join('\n');
+  return `採用テスト（ジレンマ30問）の結果\n\n【選択結果】全30問 A:${cntA}回 / B:${cntB}回\n\n【テーマ別内訳】\n${themeLines}${memoLines ? '\n\n【記述メモ】\n' + memoLines : ''}`;
+}
+
+function openResultModal() {
+  const text = buildResultText();
+  document.getElementById('modal-pre').textContent = text;
+  document.getElementById('modal-backdrop').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeResultModal(e) {
+  if (e && e.target !== e.currentTarget && e.type === 'click') return;
+  document.getElementById('modal-backdrop').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+async function copyResult() {
+  const text = buildResultText();
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    showToast('コピーしました');
+  } catch {
+    showToast('コピーできませんでした');
+  }
+}
+
+function downloadResult() {
+  const text = buildResultText();
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `dilemma-test_${stamp}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 100);
+  showToast('ダウンロードしました');
+}
+
+function restartGame() {
+  cur = 0;
+  answers = [];
+  notes = [];
+  document.getElementById('result-screen').className = '';
+  document.getElementById('game-screen').style.display = 'block';
+  loadQ();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeResultModal();
+});
+</script>
+</body>
+</html>
