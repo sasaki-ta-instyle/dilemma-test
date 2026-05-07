@@ -98,6 +98,15 @@ jobs:
             _deploy/ \
             ${{ secrets.CONOHA_USER }}@${{ secrets.CONOHA_HOST }}:${DEPLOY_BASE}/releases/${SHA}/
 
+      - name: Copy ecosystem.config.cjs to release
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          scp -P ${{ secrets.CONOHA_PORT }} \
+            ecosystem.config.cjs \
+            ${{ secrets.CONOHA_USER }}@${{ secrets.CONOHA_HOST }}:${DEPLOY_BASE}/releases/${SHA}/ecosystem.config.cjs
+
       - name: Link env files
         env:
           SHA: ${{ github.sha }}
